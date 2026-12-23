@@ -44,4 +44,16 @@ class RangeMathTest {
         assertEquals(0.0f, RangeMath.distanceFade(100.0, 40.0, 100.0), 1e-6f);
         assertEquals(0.0f, RangeMath.distanceFade(150.0, 40.0, 100.0), 1e-6f);
     }
+
+    @Test
+    void ribbonWidthSlimsNearAndCompensatesFar() {
+        float base = 0.028f;
+        float veryNear = RangeMath.ribbonHalfWidth(base, 1.5);
+        float mid = RangeMath.ribbonHalfWidth(base, 16.0);
+        float far = RangeMath.ribbonHalfWidth(base, 128.0);
+        assertTrue(veryNear < mid, "Close-up ribbons should slim down");
+        assertEquals(base, mid, 1e-6f);
+        assertTrue(far > mid * 2.5f, "Distant 128-block arcs should stay legible");
+        assertTrue(far <= base * 4.8f + 1e-6f);
+    }
 }

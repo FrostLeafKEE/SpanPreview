@@ -16,8 +16,8 @@ import java.util.List;
 /**
  * Shader-friendly, zero-Mixin two-pass billboarded dashed ribbon renderer.
  *
- * Pass 1 (LEQUAL_DEPTH_TEST): visible dashed lines at base alpha.
- * Pass 2 (GREATER_DEPTH_TEST): occluded dashed segments behind terrain/blocks at reduced alpha.
+ * Pass 1 (GREATER_DEPTH_TEST): occluded dashed segments behind terrain/blocks at reduced alpha.
+ * Pass 2 (LEQUAL_DEPTH_TEST): visible dashed lines at base alpha drawn cleanly on top.
  *
  * All world coordinates subtract camera position in DOUBLE precision BEFORE casting to float,
  * eliminating jitter/collapse even near world border coordinates.
@@ -274,8 +274,7 @@ public final class SpanRenderer {
                 sLenSq = 1.0f;
             }
             float invSLen = (float) (1.0 / Math.sqrt(sLenSq));
-            // Subtle distance compensation keeps distant 96-128 block dashes crisp without pixel shimmer
-            float halfWidth = Mth.clamp(baseHalfWidth * (1.0f + (float) dist * 0.011f), baseHalfWidth, baseHalfWidth * 3.2f);
+            float halfWidth = RangeMath.ribbonHalfWidth(baseHalfWidth, dist);
             sx *= invSLen * halfWidth;
             sy *= invSLen * halfWidth;
             sz *= invSLen * halfWidth;

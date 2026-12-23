@@ -67,4 +67,17 @@ class DashGeometryTest {
         assertTrue(mesh.segmentCount > 100 && mesh.segmentCount < 4000,
                 "Unexpected segment count: " + mesh.segmentCount);
     }
+
+    @Test
+    void horizontalCircleMeshUsesUnitAlphaAndReusesCache() {
+        GeometryCache cache = new GeometryCache();
+        DashGeometry.SegmentMesh first = cache.getHorizontalCircle(8.0f, 0.5f, 1.0f);
+        DashGeometry.SegmentMesh second = cache.getHorizontalCircle(8.0f, 0.5f, 1.0f);
+        assertSame(first, second);
+        assertFalse(first.isEmpty());
+        for (int i = 0; i < first.data.length; i += DashGeometry.FLOATS_PER_SEGMENT) {
+            assertEquals(1.0f, first.data[i + 3], 1e-6f);
+            assertEquals(1.0f, first.data[i + 7], 1e-6f);
+        }
+    }
 }

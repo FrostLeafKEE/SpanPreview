@@ -54,13 +54,12 @@ public final class GeometryCache {
         return cache.computeIfAbsent(key, k -> DashGeometry.buildSphereOrthogonal(radius, dashScale, alpha));
     }
 
-    public DashGeometry.SegmentMesh getHorizontalCircle(float radius, float yOffset, float dashScale, float alpha) {
+    public DashGeometry.SegmentMesh getHorizontalCircle(float radius, float yOffset, float dashScale) {
         int radiusBucket = Math.round(radius * 4.0f);
         int yBucket = Math.round(yOffset * 2.0f);
         int dashBucket = Math.round(dashScale * 20.0f);
-        // Pack yOffset slightly with dashBucket to avoid key collisions while keeping slice caching bounded
         Key key = new Key(KIND_HORIZONTAL_CIRCLE, radiusBucket, yBucket, dashBucket);
-        return cache.computeIfAbsent(key, k -> DashGeometry.buildHorizontalCircle(radius, yOffset, dashScale, alpha));
+        return cache.computeIfAbsent(key, k -> DashGeometry.buildHorizontalCircle(radius, yOffset, dashScale));
     }
 
     public DashGeometry.SegmentMesh getLightningRod(int displayRadius, boolean showGuide, float dashScale) {
