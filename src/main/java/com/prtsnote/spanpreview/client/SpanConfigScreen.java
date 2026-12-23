@@ -174,23 +174,36 @@ public final class SpanConfigScreen extends Screen {
     }
 
     private void initAdvancedPage(SpanConfig.Data cfg, int leftX, int rightX, int topY) {
-        // Row 1: Fade Start | Fade End
-        addRenderableWidget(new FloatSlider(leftX, topY, COL_WIDTH, 20, 8.0, 128.0, cfg.fadeStart,
+        // Row 1: Fade Start | Fade End (kept in sync without triggering recursive callbacks)
+        final FloatSlider[] fadeEndRef = new FloatSlider[1];
+        FloatSlider fadeStartSlider = new FloatSlider(leftX, topY, COL_WIDTH, 20, 8.0, 128.0, cfg.fadeStart,
                 v -> Component.translatable("config.spanpreview.fade_start", Math.round(v)),
                 v -> {
                     cfg.fadeStart = v.floatValue();
                     if (cfg.fadeEnd < cfg.fadeStart + 8.0f) {
                         cfg.fadeEnd = Math.min(196.0f, cfg.fadeStart + 8.0f);
+                        if (fadeEndRef[0] != null) {
+                            fadeEndRef[0].syncFromModel(cfg.fadeEnd);
+                        }
                     }
                     SpanConfig.notifyChanged();
-                }));
+                });
 
-        addRenderableWidget(new FloatSlider(rightX, topY, COL_WIDTH, 20, 16.0, 196.0, cfg.fadeEnd,
+        FloatSlider fadeEndSlider = new FloatSlider(rightX, topY, COL_WIDTH, 20, 16.0, 196.0, cfg.fadeEnd,
                 v -> Component.translatable("config.spanpreview.fade_end", Math.round(v)),
                 v -> {
-                    cfg.fadeEnd = Math.max(cfg.fadeStart + 8.0f, v.floatValue());
+                    float minEnd = Math.min(196.0f, cfg.fadeStart + 8.0f);
+                    float clamped = Math.max(minEnd, v.floatValue());
+                    cfg.fadeEnd = clamped;
+                    if (Math.abs(clamped - v.floatValue()) > 1e-3f && fadeEndRef[0] != null) {
+                        fadeEndRef[0].syncFromModel(clamped);
+                    }
                     SpanConfig.notifyChanged();
-                }));
+                });
+        fadeEndRef[0] = fadeEndSlider;
+
+        addRenderableWidget(fadeStartSlider);
+        addRenderableWidget(fadeEndSlider);
 
         // Row 2: Beacon Vertical Extend | Chunk Vertical Span
         int row2 = topY + ROW_HEIGHT;
@@ -318,6 +331,13 @@ public final class SpanConfigScreen extends Screen {
         @Override
         protected void applyValue() {
             onChange.accept(min + value * (max - min));
+        }
+
+        /** Updates normalized knob position and label from clamped model value without re-firing onChange. */
+        void syncFromModel(double modelValue) {
+            double clamped = Math.max(min, Math.min(max, modelValue));
+            this.value = (clamped - min) / (max - min);
+            updateMessage();
         }
     }
 
