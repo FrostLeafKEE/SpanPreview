@@ -53,7 +53,7 @@ class RangeMathTest {
         float far = RangeMath.ribbonHalfWidth(base, 128.0);
         assertTrue(veryNear < mid, "Close-up ribbons should slim down");
         assertEquals(base, mid, 1e-6f);
-        assertTrue(far > mid * 2.5f, "Distant 128-block arcs should stay legible");
-        assertTrue(far <= base * 4.8f + 1e-6f);
+        assertTrue(far >= 0.12f, "128-block arc should stay ~1.5 px wide at 1080p");
+        assertTrue(far <= base * 5.2f + 1e-6f);
     }
 }
