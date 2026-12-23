@@ -6,6 +6,7 @@
   "description": "Client-only aesthetic dashed range and chunk boundary visualization for Beacon, Conduit, Lightning Rod, and Spawner.",
   "authors": ["FrostLeafKEE"],
   "license": "LGPL-3.0-only",
+  "icon": "logo.png",
   "environment": "client",
   "entrypoints": {
     "client": [
