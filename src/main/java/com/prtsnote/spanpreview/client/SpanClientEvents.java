@@ -113,7 +113,10 @@ public final class SpanClientEvents {
 
         while (KEY_TOGGLE_MODE.consumeClick()) {
             SpanConfig.PreviewMode next = SpanConfig.cycleMode();
-            mc.player.displayClientMessage(Component.translatable(next.translationKey()), true);
+            String key = (next == SpanConfig.PreviewMode.OFF && SpanConfig.get().chunkMode != SpanConfig.ChunkMode.OFF)
+                    ? "message.spanpreview.mode.off_chunk_active"
+                    : next.translationKey();
+            mc.player.displayClientMessage(Component.translatable(key), true);
         }
 
         while (KEY_CYCLE_CHUNK.consumeClick()) {
@@ -153,15 +156,17 @@ public final class SpanClientEvents {
             return;
         }
 
-        int next = RangeMath.clampInt(cfg.heldBeaconTier + delta, RangeMath.BEACON_MIN_TIER, RangeMath.BEACON_MAX_TIER);
-        if (next != cfg.heldBeaconTier) {
-            cfg.heldBeaconTier = next;
-            SpanConfig.markModifiedAndSave();
+        if (held == RangeTargetTracker.TargetType.BEACON) {
+            int next = RangeMath.clampInt(cfg.heldBeaconTier + delta, RangeMath.BEACON_MIN_TIER, RangeMath.BEACON_MAX_TIER);
+            if (next != cfg.heldBeaconTier) {
+                cfg.heldBeaconTier = next;
+                SpanConfig.markModifiedAndSave();
+            }
+            mc.player.displayClientMessage(
+                    Component.translatable("message.spanpreview.tier.beacon", cfg.heldBeaconTier, RangeMath.beaconRange(cfg.heldBeaconTier)),
+                    true
+            );
         }
-        mc.player.displayClientMessage(
-                Component.translatable("message.spanpreview.tier.beacon", cfg.heldBeaconTier, RangeMath.beaconRange(cfg.heldBeaconTier)),
-                true
-        );
     }
 
     @SuppressWarnings("removal")

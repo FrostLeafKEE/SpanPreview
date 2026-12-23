@@ -77,6 +77,7 @@ public final class RangeTargetTracker {
 
     private int tickCounter = 0;
     private int lastConfigVersion = -1;
+    private int lastPlayerFloorY = Integer.MIN_VALUE;
     private List<RenderEntry> nearbyCache = new ArrayList<>();
 
     public List<RenderEntry> getEntries() {
@@ -119,9 +120,11 @@ public final class RangeTargetTracker {
         resolveHeldTarget(mc, level, player, cfg);
 
         // 3. In ALWAYS_ON mode, also scan nearby loaded BlockEntities (Beacon/Conduit/Spawner)
+        int playerFloorY = (int) Math.floor(player.getY());
         if (cfg.mode == SpanConfig.PreviewMode.ALWAYS_ON) {
-            if (tickCounter % NEARBY_REFRESH_INTERVAL_TICKS == 0 || lastConfigVersion != cfgVersion) {
+            if (tickCounter % NEARBY_REFRESH_INTERVAL_TICKS == 0 || lastConfigVersion != cfgVersion || lastPlayerFloorY != playerFloorY) {
                 rebuildNearbyBlockEntities(level, player, cfg);
+                lastPlayerFloorY = playerFloorY;
             }
             for (RenderEntry entry : nearbyCache) {
                 long packed = BlockPos.asLong((int) entry.anchorX, (int) entry.anchorY, (int) entry.anchorZ);
@@ -215,13 +218,14 @@ public final class RangeTargetTracker {
         switch (type) {
             case BEACON -> {
                 int levels = measureBeaconLevel(level, pos);
-                boolean active = levels > 0;
-                int range = RangeMath.beaconRange(active ? levels : 1);
+                boolean beamClear = levels > 0 && isBeaconBeamClear(level, pos);
+                boolean active = levels > 0 && beamClear;
+                int range = RangeMath.beaconRange(levels > 0 ? levels : 1);
                 DashGeometry.SegmentMesh mesh = geometryCache.getBeacon(range, cfg.beaconVerticalExtend, cfg.dashScale);
                 out.add(new RenderEntry(
                         x, y, z,
                         active ? SpanPalette.BEACON : SpanPalette.BEACON_INACTIVE,
-                        active ? 1.0f : 0.62f,
+                        active ? 1.0f : (levels > 0 ? 0.58f : 0.62f),
                         cfg.fadeStart, cfg.fadeEnd,
                         mesh
                 ));
@@ -248,9 +252,9 @@ public final class RangeTargetTracker {
                     out.add(new RenderEntry(
                             x, y, z,
                             SpanPalette.CONDUIT_ATTACK,
-                            0.72f,
+                            0.68f,
                             cfg.fadeStart, cfg.fadeEnd,
-                            geometryCache.getHorizontalCircle(RangeMath.CONDUIT_ATTACK_RANGE, 0.5f, cfg.dashScale, 0.85f)
+                            geometryCache.getHorizontalCircle(RangeMath.CONDUIT_ATTACK_RANGE, 0.5f, cfg.dashScale)
                     ));
                 }
             }
@@ -360,9 +364,9 @@ public final class RangeTargetTracker {
         out.add(new RenderEntry(
                 x, y, z,
                 SpanPalette.CONDUIT,
-                0.68f,
+                0.62f,
                 fadeStart, fadeEnd,
-                geometryCache.getHorizontalCircle((float) sliceRadius, yOffset, cfg.dashScale, 0.85f)
+                geometryCache.getHorizontalCircle((float) sliceRadius, yOffset, cfg.dashScale)
         ));
     }
 
@@ -370,8 +374,8 @@ public final class RangeTargetTracker {
                                   float alphaMul, List<RenderEntry> out) {
         boolean true128 = cfg.lightningDisplayMode == SpanConfig.LightningDisplayMode.TRUE_128;
         int radius = true128 ? RangeMath.LIGHTNING_ROD_RADIUS : 48;
-        double fadeStart = true128 ? Math.max(cfg.fadeStart, 72.0) : cfg.fadeStart;
-        double fadeEnd = true128 ? Math.max(cfg.fadeEnd, 168.0) : cfg.fadeEnd;
+        double fadeStart = true128 ? Math.max(cfg.fadeStart, 92.0) : cfg.fadeStart;
+        double fadeEnd = true128 ? Math.max(cfg.fadeEnd, 180.0) : cfg.fadeEnd;
         out.add(new RenderEntry(
                 x, y, z,
                 SpanPalette.LIGHTNING_ROD,
@@ -379,6 +383,21 @@ public final class RangeTargetTracker {
                 fadeStart, fadeEnd,
                 geometryCache.getLightningRod(radius, true, cfg.dashScale)
         ));
+    }
+
+    /** Matches vanilla BeaconBlockEntity.tick sky clearance check (lightBlock < 15 or bedrock passes). */
+    private boolean isBeaconBeamClear(Level level, BlockPos pos) {
+        int bx = pos.getX();
+        int bz = pos.getZ();
+        int maxY = level.getMaxBuildHeight();
+        for (int y = pos.getY() + 1; y < maxY; y++) {
+            scratchPos.set(bx, y, bz);
+            BlockState state = level.getBlockState(scratchPos);
+            if (state.getLightBlock(level, scratchPos) >= 15 && !state.is(Blocks.BEDROCK)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Exact vanilla pyramid check (BeaconBlockEntity.updateBase): 1..4 layers of BEACON_BASE_BLOCKS. */

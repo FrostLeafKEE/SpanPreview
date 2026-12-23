@@ -8,8 +8,10 @@ import net.minecraftforge.fml.loading.FMLPaths;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 public final class SpanConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -168,19 +170,35 @@ public final class SpanConfig {
             Data loaded = GSON.fromJson(reader, Data.class);
             data = loaded != null ? loaded : new Data();
         } catch (Exception e) {
-            SpanPreviewMod.LOGGER.warn("Failed to read {}, using defaults.", path, e);
+            backupCorruptConfig(path);
+            SpanPreviewMod.LOGGER.warn("Failed to read {}, backed up corrupt file and using defaults.", path, e);
             data = new Data();
         }
         sanitize();
         version++;
     }
 
+    private static void backupCorruptConfig(Path path) {
+        try {
+            Path backup = path.resolveSibling(path.getFileName().toString() + ".corrupt." + System.currentTimeMillis());
+            Files.copy(path, backup, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException ex) {
+            SpanPreviewMod.LOGGER.warn("Failed to back up corrupt config {}", path, ex);
+        }
+    }
+
     public static void save() {
         Path path = getConfigPath();
         try {
             Files.createDirectories(path.getParent());
-            try (Writer writer = Files.newBufferedWriter(path)) {
+            Path tmp = path.resolveSibling(path.getFileName().toString() + ".tmp");
+            try (Writer writer = Files.newBufferedWriter(tmp)) {
                 GSON.toJson(data, writer);
+            }
+            try {
+                Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException ignored) {
+                Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException e) {
             SpanPreviewMod.LOGGER.warn("Failed to save {}", path, e);

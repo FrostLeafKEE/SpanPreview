@@ -96,6 +96,20 @@ public final class RangeMath {
         return clampInt(raw, 48, 224);
     }
 
+    /**
+     * Distance-aware ribbon half-width: slims close-up rings (e.g. underwater conduit inner ring)
+     * and gently widens distant arcs (e.g. 128-block lightning rod) so lines stay crisp around 1.2-1.6 px.
+     */
+    public static float ribbonHalfWidth(float baseHalfWidth, double distance) {
+        if (distance < 8.0) {
+            float t = clampFloat((float) ((distance - 1.5) / 6.5), 0.0f, 1.0f);
+            float scale = 0.52f + 0.48f * t;
+            return baseHalfWidth * scale;
+        }
+        float farScale = 1.0f + Math.max(0.0f, (float) distance - 16.0f) * 0.017f;
+        return clampFloat(baseHalfWidth * farScale, baseHalfWidth, baseHalfWidth * 4.8f);
+    }
+
     public static int clampInt(int value, int min, int max) {
         return Math.max(min, Math.min(max, value));
     }

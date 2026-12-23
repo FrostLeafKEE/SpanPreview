@@ -20,6 +20,7 @@ public final class SpanConfigScreen extends Screen {
     private static final int COL_GAP = 8;
 
     private final Screen parent;
+    private boolean showAdvanced = false;
 
     public SpanConfigScreen(Screen parent) {
         super(Component.translatable("config.spanpreview.title"));
@@ -34,6 +35,11 @@ public final class SpanConfigScreen extends Screen {
         int leftX = this.width / 2 - COL_WIDTH - COL_GAP / 2;
         int rightX = this.width / 2 + COL_GAP / 2;
         int topY = Math.max(28, this.height / 2 - 96);
+
+        if (showAdvanced) {
+            initAdvancedPage(cfg, leftX, rightX, topY);
+            return;
+        }
 
         // Row 1: Master Mode | Chunk Mode
         addRenderableWidget(CycleButton.<SpanConfig.PreviewMode>builder(m -> Component.translatable(modeKey(m)))
@@ -149,36 +155,113 @@ public final class SpanConfigScreen extends Screen {
                     SpanConfig.notifyChanged();
                 }));
 
-        // Footer: Reset | Done
+        // Footer: Advanced | Reset | Done
         int footerY = row7 + ROW_HEIGHT + 8;
+        int thirdW = (COL_WIDTH * 2 + COL_GAP - 16) / 3;
+        addRenderableWidget(Button.builder(Component.translatable("config.spanpreview.advanced"), btn -> {
+            showAdvanced = true;
+            init();
+        }).bounds(leftX, footerY, thirdW, 20).build());
+
         addRenderableWidget(Button.builder(Component.translatable("config.spanpreview.reset"), btn -> {
-            SpanConfig.Data d = new SpanConfig.Data();
-            cfg.mode = d.mode;
-            cfg.chunkMode = d.chunkMode;
-            cfg.opacity = d.opacity;
-            cfg.occludedAlphaFactor = d.occludedAlphaFactor;
-            cfg.fadeStart = d.fadeStart;
-            cfg.fadeEnd = d.fadeEnd;
-            cfg.dashScale = d.dashScale;
-            cfg.lineHalfWidth = d.lineHalfWidth;
-            cfg.showBeacon = d.showBeacon;
-            cfg.showConduit = d.showConduit;
-            cfg.showLightningRod = d.showLightningRod;
-            cfg.showSpawner = d.showSpawner;
-            cfg.beaconVerticalExtend = d.beaconVerticalExtend;
-            cfg.conduitSliceRing = d.conduitSliceRing;
-            cfg.conduitAttackRing = d.conduitAttackRing;
-            cfg.lightningDisplayMode = d.lightningDisplayMode;
-            cfg.heldBeaconTier = d.heldBeaconTier;
-            cfg.heldConduitTier = d.heldConduitTier;
-            cfg.chunkVerticalSpan = d.chunkVerticalSpan;
-            cfg.hideOnF1 = d.hideOnF1;
+            resetDefaults(cfg);
             SpanConfig.notifyChanged();
             init();
-        }).bounds(leftX, footerY, COL_WIDTH, 20).build());
+        }).bounds(leftX + thirdW + 8, footerY, thirdW, 20).build());
 
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, btn -> onClose())
-                .bounds(rightX, footerY, COL_WIDTH, 20).build());
+                .bounds(leftX + (thirdW + 8) * 2, footerY, thirdW, 20).build());
+    }
+
+    private void initAdvancedPage(SpanConfig.Data cfg, int leftX, int rightX, int topY) {
+        // Row 1: Fade Start | Fade End
+        addRenderableWidget(new FloatSlider(leftX, topY, COL_WIDTH, 20, 8.0, 128.0, cfg.fadeStart,
+                v -> Component.translatable("config.spanpreview.fade_start", Math.round(v)),
+                v -> {
+                    cfg.fadeStart = v.floatValue();
+                    if (cfg.fadeEnd < cfg.fadeStart + 8.0f) {
+                        cfg.fadeEnd = Math.min(196.0f, cfg.fadeStart + 8.0f);
+                    }
+                    SpanConfig.notifyChanged();
+                }));
+
+        addRenderableWidget(new FloatSlider(rightX, topY, COL_WIDTH, 20, 16.0, 196.0, cfg.fadeEnd,
+                v -> Component.translatable("config.spanpreview.fade_end", Math.round(v)),
+                v -> {
+                    cfg.fadeEnd = Math.max(cfg.fadeStart + 8.0f, v.floatValue());
+                    SpanConfig.notifyChanged();
+                }));
+
+        // Row 2: Beacon Vertical Extend | Chunk Vertical Span
+        int row2 = topY + ROW_HEIGHT;
+        addRenderableWidget(new IntSlider(leftX, row2, COL_WIDTH, 20, 0, 64, cfg.beaconVerticalExtend,
+                v -> Component.translatable("config.spanpreview.beacon_vertical", v),
+                v -> {
+                    cfg.beaconVerticalExtend = v;
+                    SpanConfig.notifyChanged();
+                }));
+
+        addRenderableWidget(new IntSlider(rightX, row2, COL_WIDTH, 20, 8, 64, cfg.chunkVerticalSpan,
+                v -> Component.translatable("config.spanpreview.chunk_vertical", v),
+                v -> {
+                    cfg.chunkVerticalSpan = v;
+                    SpanConfig.notifyChanged();
+                }));
+
+        // Row 3: Conduit Attack Ring | Hide on F1
+        int row3 = topY + ROW_HEIGHT * 2;
+        addRenderableWidget(CycleButton.onOffBuilder(cfg.conduitAttackRing)
+                .create(leftX, row3, COL_WIDTH, 20, Component.translatable("config.spanpreview.conduit_attack"), (btn, val) -> {
+                    cfg.conduitAttackRing = val;
+                    SpanConfig.notifyChanged();
+                }));
+
+        addRenderableWidget(CycleButton.onOffBuilder(cfg.hideOnF1)
+                .create(rightX, row3, COL_WIDTH, 20, Component.translatable("config.spanpreview.hide_f1"), (btn, val) -> {
+                    cfg.hideOnF1 = val;
+                    SpanConfig.notifyChanged();
+                }));
+
+        // Footer: Back | Reset | Done
+        int footerY = topY + ROW_HEIGHT * 7 + 8;
+        int thirdW = (COL_WIDTH * 2 + COL_GAP - 16) / 3;
+        addRenderableWidget(Button.builder(Component.translatable("config.spanpreview.back"), btn -> {
+            showAdvanced = false;
+            init();
+        }).bounds(leftX, footerY, thirdW, 20).build());
+
+        addRenderableWidget(Button.builder(Component.translatable("config.spanpreview.reset"), btn -> {
+            resetDefaults(cfg);
+            SpanConfig.notifyChanged();
+            init();
+        }).bounds(leftX + thirdW + 8, footerY, thirdW, 20).build());
+
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, btn -> onClose())
+                .bounds(leftX + (thirdW + 8) * 2, footerY, thirdW, 20).build());
+    }
+
+    private static void resetDefaults(SpanConfig.Data cfg) {
+        SpanConfig.Data d = new SpanConfig.Data();
+        cfg.mode = d.mode;
+        cfg.chunkMode = d.chunkMode;
+        cfg.opacity = d.opacity;
+        cfg.occludedAlphaFactor = d.occludedAlphaFactor;
+        cfg.fadeStart = d.fadeStart;
+        cfg.fadeEnd = d.fadeEnd;
+        cfg.dashScale = d.dashScale;
+        cfg.lineHalfWidth = d.lineHalfWidth;
+        cfg.showBeacon = d.showBeacon;
+        cfg.showConduit = d.showConduit;
+        cfg.showLightningRod = d.showLightningRod;
+        cfg.showSpawner = d.showSpawner;
+        cfg.beaconVerticalExtend = d.beaconVerticalExtend;
+        cfg.conduitSliceRing = d.conduitSliceRing;
+        cfg.conduitAttackRing = d.conduitAttackRing;
+        cfg.lightningDisplayMode = d.lightningDisplayMode;
+        cfg.heldBeaconTier = d.heldBeaconTier;
+        cfg.heldConduitTier = d.heldConduitTier;
+        cfg.chunkVerticalSpan = d.chunkVerticalSpan;
+        cfg.hideOnF1 = d.hideOnF1;
     }
 
     @Override
