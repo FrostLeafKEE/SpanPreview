@@ -98,7 +98,7 @@ public final class RangeMath {
 
     /**
      * Distance-aware ribbon half-width: slims close-up rings (e.g. underwater conduit inner ring)
-     * and gently widens distant arcs (e.g. 128-block lightning rod) so lines stay crisp around 1.2-1.6 px.
+     * and enforces a subtle ~1.5 px projection floor at 1080p for distant 50-128 block arcs.
      */
     public static float ribbonHalfWidth(float baseHalfWidth, double distance) {
         if (distance < 8.0) {
@@ -107,7 +107,10 @@ public final class RangeMath {
             return baseHalfWidth * scale;
         }
         float farScale = 1.0f + Math.max(0.0f, (float) distance - 16.0f) * 0.017f;
-        return clampFloat(baseHalfWidth * farScale, baseHalfWidth, baseHalfWidth * 4.8f);
+        // ~1.5 px full width at 1080p / 70 deg vertical FOV: dist * 0.00098 half-width
+        float pixelFloorHalfWidth = (float) (distance * 0.00098);
+        float candidate = Math.max(baseHalfWidth * farScale, pixelFloorHalfWidth);
+        return clampFloat(candidate, baseHalfWidth, baseHalfWidth * 5.2f);
     }
 
     public static int clampInt(int value, int min, int max) {
