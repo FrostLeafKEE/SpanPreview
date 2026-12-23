@@ -9,6 +9,7 @@
   "message.spanpreview.mode.auto": "SpanPreview: Auto (Hold / Aim)",
   "message.spanpreview.mode.always_on": "SpanPreview: Always On (Nearby)",
   "message.spanpreview.mode.off": "SpanPreview: Off",
+  "message.spanpreview.mode.off_chunk_active": "SpanPreview: Off (F9 Chunks Still On)",
 
   "message.spanpreview.chunk.off": "Chunk Boundaries: Off",
   "message.spanpreview.chunk.only": "Chunk Boundaries: 16×16",
@@ -40,5 +41,13 @@
   "config.spanpreview.lightning.local_guide": "48 Guide",
   "config.spanpreview.beacon_tier": "Beacon Tier %s (%s)",
   "config.spanpreview.conduit_tier": "Conduit Range: %s",
+  "config.spanpreview.advanced": "Advanced...",
+  "config.spanpreview.back": "Back",
+  "config.spanpreview.fade_start": "Fade Start: %s",
+  "config.spanpreview.fade_end": "Fade End: %s",
+  "config.spanpreview.beacon_vertical": "Beacon Height: %s",
+  "config.spanpreview.chunk_vertical": "Chunk Height: %s",
+  "config.spanpreview.conduit_attack": "Conduit 8m Ring",
+  "config.spanpreview.hide_f1": "Hide on F1",
   "config.spanpreview.reset": "Reset Defaults"
 }
