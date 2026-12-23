@@ -2,15 +2,15 @@
 
 纯客户端（Client-Only）高颜值虚线范围与边界可视化模组，**LumenPreview** 的配套姐妹模组。零服务端安装、零网络包、零前置依赖、零 Mixin。
 
-## 分支与版本规划
+## 分支与版本说明
 `main` 默认分支指向最新维护版本（当前为 **Forge 1.21.1**）：
 
-| 分支 | 加载器 | Minecraft | Java | 状态 |
+| 分支 | 加载器 | Minecraft | Java | 构建产物 |
 | --- | --- | --- | --- | --- |
-| `main` / `forge-1.21.1` | Forge `52.1+` | `1.21.1` | `21` | ✅ 已起骨架并构建 |
-| `fabric-1.21.1` | Fabric | `1.21.1` | `21` | 计划移植 |
-| `forge-1.20.1` | Forge `47.3+` | `1.20.1` | `17` | 计划移植 |
-| `fabric-1.20.1` | Fabric | `1.20.1` | `17` | 计划移植 |
+| `main` / `forge-1.21.1` | Forge `52.1+` | `1.21.1` | `21` | `spanpreview-1.0.0+forge-1.21.1.jar` |
+| `fabric-1.21.1` | Fabric | `1.21.1` | `21` | `spanpreview-1.0.0+fabric-1.21.1.jar` |
+| `forge-1.20.1` | Forge `47.3+` | `1.20.1` | `17` | `spanpreview-1.0.0+forge-1.20.1.jar` |
+| `fabric-1.20.1` | Fabric | `1.20.1` | `17` | `spanpreview-1.0.0+fabric-1.20.1.jar` |
 
 ## MVP 核心功能（纯客户端 100% 精确计算）
 - **信标（Beacon）**：方形水平范围（`20 / 30 / 40 / 50`）+ 四角渐隐竖向延伸线；已放置自动读取金字塔真实层级，手持默认满级（4 级）并支持 `[` / `]` 切换层级。
@@ -31,13 +31,13 @@
 | `F7` | 切换总模式：自动（手持/准星） / 常开（扫描附近） / 关闭 |
 | `F9` | 循环切换区块 / 子区块边界 |
 | `[` / `]` | 降低 / 提高手持预览层级（信标 `1..4` 级 / 潮涌 `32..96` 格） |
-| 未绑定 | 打开 SpanPreview 配置界面（也可从模组列表 → SpanPreview → 配置进入） |
+| 未绑定 | 打开 SpanPreview 配置界面（Forge 也可从模组列表 → SpanPreview → 配置进入） |
 
 ## 构建与测试
 ```bash
 ./gradlew test build
 ```
-产物位于 `build/libs/spanpreview-1.0.0+forge-1.21.1.jar`。
+（Fabric 版需前置 Fabric API；构建时请使用 JDK 21 运行 Loom。）
 
 ## 许可协议
 本项目采用 **GNU Lesser General Public License v3.0 (LGPL-3.0)**，完整协议见 [LICENSE](LICENSE)。
