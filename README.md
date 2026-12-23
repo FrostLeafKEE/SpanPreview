@@ -41,3 +41,7 @@
 
 ## 许可协议
 本项目采用 **GNU Lesser General Public License v3.0 (LGPL-3.0)**，完整协议见 [LICENSE](LICENSE)。
+
+## 下载
+- CurseForge：[SpanPreview](https://www.curseforge.com/minecraft/mc-mods/spanpreview)（Project ID: `1897795`，审核通过后公开）
+- 姐妹模组：[LumenPreview](https://www.curseforge.com/minecraft/mc-mods/lumenpreview)（Project ID: `1885901`）
