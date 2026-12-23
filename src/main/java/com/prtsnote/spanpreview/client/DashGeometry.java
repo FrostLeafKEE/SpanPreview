@@ -249,8 +249,8 @@ public final class DashGeometry {
         return b.build();
     }
 
-    /** Builds a single horizontal dashed circle centered at (0.5, yOffset, 0.5). */
-    public static SegmentMesh buildHorizontalCircle(float radius, float yOffset, float dashScale, float alpha) {
+    /** Builds a single horizontal dashed circle centered at (0.5, yOffset, 0.5) with unit alpha. */
+    public static SegmentMesh buildHorizontalCircle(float radius, float yOffset, float dashScale) {
         if (radius <= 0.1f) {
             return SegmentMesh.EMPTY;
         }
@@ -259,7 +259,7 @@ public final class DashGeometry {
         int segs = RangeMath.recommendedCircleSegments(radius);
 
         Builder b = new Builder(segs);
-        b.addDashedCircleXZ(0.5f, yOffset, 0.5f, radius, segs, dash, gap, alpha);
+        b.addDashedCircleXZ(0.5f, yOffset, 0.5f, radius, segs, dash, gap, 1.0f);
         return b.build();
     }
 

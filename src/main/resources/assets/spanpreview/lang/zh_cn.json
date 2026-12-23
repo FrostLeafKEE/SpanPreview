@@ -9,6 +9,7 @@
   "message.spanpreview.mode.auto": "SpanPreview：自动（手持 / 准星）",
   "message.spanpreview.mode.always_on": "SpanPreview：常开（扫描附近）",
   "message.spanpreview.mode.off": "SpanPreview：已关闭",
+  "message.spanpreview.mode.off_chunk_active": "SpanPreview：已关闭（F9 区块边界仍开启）",
 
   "message.spanpreview.chunk.off": "区块边界：已关闭",
   "message.spanpreview.chunk.only": "区块边界：16×16 区块",
@@ -40,5 +41,13 @@
   "config.spanpreview.lightning.local_guide": "48 引导",
   "config.spanpreview.beacon_tier": "信标 %s 级（%s）",
   "config.spanpreview.conduit_tier": "潮涌范围：%s",
+  "config.spanpreview.advanced": "高级选项...",
+  "config.spanpreview.back": "返回",
+  "config.spanpreview.fade_start": "淡出起始：%s",
+  "config.spanpreview.fade_end": "淡出终点：%s",
+  "config.spanpreview.beacon_vertical": "信标竖线：%s",
+  "config.spanpreview.chunk_vertical": "区块竖线：%s",
+  "config.spanpreview.conduit_attack": "潮涌 8 格内环",
+  "config.spanpreview.hide_f1": "F1 自动隐藏",
   "config.spanpreview.reset": "恢复默认"
 }
